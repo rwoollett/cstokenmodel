@@ -20,6 +20,11 @@ namespace CSTokenModel
     return !(c.sourceIp.empty());
   }
 
+  bool Validate::ClientLastSeen(const CSTokenModel::ClientLastSeen &c)
+  {
+    return !(c.sourceIp.empty());
+  }
+
   bool Validate::CSTokenRequest(const CSTokenModel::CSTokenRequest &o)
   {
     return !(o.sourceIp.empty() ||

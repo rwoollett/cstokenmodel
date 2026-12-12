@@ -85,6 +85,27 @@ namespace CSTokenModel
     }
   }
 
+  inline void to_json(json &jsonOut, ClientLastSeen const &value)
+  {
+    jsonOut["sourceIp"] = value.sourceIp;
+    jsonOut["processId"] = value.processId;
+    jsonOut["lastSeenAt"] = formatDate(value.tpLastSeenAt);
+  }
+
+  inline void from_json(json const &jsonIn, ClientLastSeen &value)
+  {
+    jsonIn.at("sourceIp").get_to(value.sourceIp);
+    jsonIn.at("processId").get_to(value.processId);
+    // If connected at date is present from the response of api request
+    if (jsonIn.contains("connectedAt"))
+    {
+      jsonIn.at("lastSeenAt").get_to(value.lastSeenAt);
+      auto tpOptLS = parseDate(value.lastSeenAt);
+      if (tpOptLS)
+        value.tpLastSeenAt = *tpOptLS;
+    }
+  }
+
   inline void to_json(json &jsonOut, CSTokenRequest const &value)
   {
     jsonOut["sourceIp"] = value.sourceIp;
@@ -113,8 +134,7 @@ namespace CSTokenModel
     jsonIn.at("ip").get_to(value.ip);
   }
 
-  
-  inline void to_json(json &jsonOut, CSProcessedService const &value)
+    inline void to_json(json &jsonOut, CSProcessedService const &value)
   {
     jsonOut["serviceMessage"] = value.serviceMessage;
     jsonOut["ip"] = value.ip;

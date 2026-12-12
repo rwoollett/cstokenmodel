@@ -17,4 +17,11 @@ target_include_directories(
   CSTokenModel PUBLIC 
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>/..
   $<INSTALL_INTERFACE:include>
+  PRIVATE $<BUILD_INTERFACE:${LIBPQ_INCLUDE_DIRS}>
+)
+
+target_link_libraries(
+  CSTokenModel 
+  PRIVATE Timestamp
+  ${LIBPQ_LIBRARIES}
 )

@@ -25,10 +25,10 @@ namespace CSTokenModel::PG
   };
 
   auto const getStringFromResRowByKey = [](
-                             PGresult *res,
-                             int rowIndex,
-                             const std::unordered_map<std::string, int> &fieldColumns,
-                             const std::string &key) -> std::string
+                                            PGresult *res,
+                                            int rowIndex,
+                                            const std::unordered_map<std::string, int> &fieldColumns,
+                                            const std::string &key) -> std::string
   {
     auto it = fieldColumns.find(key);
     if (it == fieldColumns.end())
@@ -80,7 +80,7 @@ namespace CSTokenModel::PG
   CSTokenModel::ClientConnectCS ClientConnectCS::fromPGRes(PGresult *res, int nCols, int rowIndex)
   {
 
-    CSTokenModel::ClientConnectCS clientConnectCS{};
+    CSTokenModel::ClientConnectCS clientLastSeen{};
     auto fieldColumns = mapFieldCols(res, nCols);
     auto const getString = [res, rowIndex, &fieldColumns](const std::string &key)
     {
@@ -89,13 +89,13 @@ namespace CSTokenModel::PG
 
     try
     {
-      clientConnectCS.sourceIp = getString("sourceIp");
-      clientConnectCS.connected = (getString("connected") == "t");
-      clientConnectCS.processId = getString("processId");
-      clientConnectCS.connectedAt = getString("connectedAt");
+      clientLastSeen.sourceIp = getString("sourceIp");
+      clientLastSeen.connected = (getString("connected") == "t");
+      clientLastSeen.processId = getString("processId");
+      clientLastSeen.connectedAt = getString("connectedAt");
       auto tpOptCA = parseDate(getString("connectedAt"));
       if (tpOptCA)
-        clientConnectCS.tpConnectedAt = *tpOptCA;
+        clientLastSeen.tpConnectedAt = *tpOptCA;
     }
     catch (const std::string &e)
     {
@@ -106,9 +106,9 @@ namespace CSTokenModel::PG
       throw "error in fromConnectPQRes";
     }
 
-    return clientConnectCS;
+    return clientLastSeen;
   }
-  
+
   CSTokenModel::ClientDisconnectCS ClientDisconnectCS::fromPGRes(PGresult *res, int nCols, int rowIndex)
   {
 
@@ -140,5 +140,36 @@ namespace CSTokenModel::PG
     return clientDisconnectCS;
   }
 
+  CSTokenModel::ClientLastSeen ClientLastSeen::fromPGRes(PGresult *res, int nCols, int rowIndex)
+  {
+
+    CSTokenModel::ClientLastSeen clientLastSeen{};
+    auto fieldColumns = mapFieldCols(res, nCols);
+    auto const getString = [res, rowIndex, &fieldColumns](const std::string &key)
+    {
+      return getStringFromResRowByKey(res, rowIndex, fieldColumns, key);
+    };
+
+    try
+    {
+      clientLastSeen.sourceIp = getString("sourceIp");
+      clientLastSeen.processId = getString("processId");
+      clientLastSeen.lastSeenAt = getString("lastSeenAt");
+      auto tpOptLS = parseDate(getString("lastSeenAt"));
+      if (tpOptLS)
+        clientLastSeen.tpLastSeenAt = *tpOptLS;
+    }
+    catch (const std::string &e)
+    {
+      throw e;
+    }
+    catch (...)
+    {
+      throw "error in fromConnectPQRes";
+    }
+
+    return clientLastSeen;
+  }
+
 } // namespace Model::PG
-#endif //LIBPQ_FOUND
+#endif // LIBPQ_FOUND

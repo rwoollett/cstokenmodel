@@ -21,5 +21,11 @@ namespace CSTokenModel::PG
     CSTokenModel::ClientDisconnectCS fromPGRes(PGresult * res, int nCols, int rowIndex = 0);
   }
 
+  namespace ClientLastSeen
+  {
+    CSTokenModel::ClientLastSeen fromPGRes(PGresult *res, int nCols, int rowIndex = 0);
+  }
+
+
 } // namespace Model
 #endif

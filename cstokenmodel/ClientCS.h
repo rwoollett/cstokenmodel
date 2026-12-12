@@ -24,6 +24,8 @@ namespace CSTokenModel
     std::chrono::system_clock::time_point tpConnectedAt{};
     std::string disconnectedAt;
     std::chrono::system_clock::time_point tpDisconnectedAt{};
+    std::string lastSeenAt;
+    std::chrono::system_clock::time_point tpLastSeenAt{};
     // int parentId = 0;         // From RequestParent
     // std::string clientIp; // From RequestParent (same as id of ClientCS)
 
@@ -55,6 +57,16 @@ namespace CSTokenModel
     ClientDisconnectCS() = default;
   };
 
+  struct ClientLastSeen
+  {
+    std::string sourceIp;
+    std::string processId;
+    std::string lastSeenAt;
+    std::chrono::system_clock::time_point tpLastSeenAt{};
+
+    ClientLastSeen() = default;
+  };
+
   struct CSTokenRequest
   {
     std::string sourceIp;
@@ -78,12 +90,12 @@ namespace CSTokenModel
     CSProcessedService() = default;
   };
 
-
   namespace Validate
   {
     bool ClientCS(const CSTokenModel::ClientCS &c);
     bool ClientConnectCS(const CSTokenModel::ClientConnectCS &c);
     bool ClientDisconnectCS(const CSTokenModel::ClientDisconnectCS &c);
+    bool ClientLastSeen(const CSTokenModel::ClientLastSeen &c);
     bool CSTokenRequest(const CSTokenModel::CSTokenRequest &obj);
     bool CSTokenAcquire(const CSTokenModel::CSTokenAcquire &obj);
     bool CSProcessedService(const CSTokenModel::CSProcessedService &obj);
