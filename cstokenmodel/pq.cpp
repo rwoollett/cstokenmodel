@@ -57,13 +57,14 @@ namespace CSTokenModel::PG
       clientCS.disconnectedAt = getString("disconnectedAt");
       auto tpOptCA = parseDate(getString("connectedAt"));
       auto tpOptDA = parseDate(getString("disconnectedAt"));
+      auto tpOptLS = parseDate(getString("lastSeenAt"));
       if (tpOptCA)
         clientCS.tpConnectedAt = *tpOptCA;
       if (tpOptDA)
         clientCS.tpDisconnectedAt = *tpOptDA;
+      if (tpOptLS)
+        clientCS.tpLastSeenAt = *tpOptLS;
 
-      // clientCS.parentId = std::atoi(getString("parentId").c_str());
-      // clientCS.clientIp = getString("clientIp");
     }
     catch (const std::string &e)
     {

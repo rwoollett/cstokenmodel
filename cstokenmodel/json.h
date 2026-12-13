@@ -19,12 +19,7 @@ namespace CSTokenModel
     jsonOut["processId"] = value.processId;
     jsonOut["connectedAt"] = formatDate(value.tpConnectedAt);
     jsonOut["disconnectedAt"] = formatDate(value.tpDisconnectedAt);
-    // jsonOut["parentId"] = value.parentId;
-    // jsonOut["clientIp"] = value.clientIp;
-    // json parent;
-    // parent["id"] = value.parentId;
-    // parent["clientIp"] = value.clientIp;
-    // jsonOut["requestParent"] = parent;
+    jsonOut["lastSeenAt"] = formatDate(value.tpLastSeenAt);
   }
 
   inline void from_json(json const &jsonIn, ClientCS &value)
@@ -42,6 +37,14 @@ namespace CSTokenModel
       value.tpConnectedAt = *tpOptCA;
     if (tpOptDA)
       value.tpDisconnectedAt = *tpOptDA;
+
+    if (jsonIn.contains("lastSeenAt"))
+    {
+      jsonIn.at("lastSeenAt").get_to(value.lastSeenAt);
+      auto tpOptLS = parseDate(value.lastSeenAt);
+      if (tpOptLS)
+        value.tpLastSeenAt = *tpOptLS;
+    }
   };
 
   inline void to_json(json &jsonOut, ClientConnectCS const &value)
@@ -96,8 +99,7 @@ namespace CSTokenModel
   {
     jsonIn.at("sourceIp").get_to(value.sourceIp);
     jsonIn.at("processId").get_to(value.processId);
-    // If connected at date is present from the response of api request
-    if (jsonIn.contains("connectedAt"))
+    if (jsonIn.contains("lastSeenAt"))
     {
       jsonIn.at("lastSeenAt").get_to(value.lastSeenAt);
       auto tpOptLS = parseDate(value.lastSeenAt);
@@ -134,7 +136,7 @@ namespace CSTokenModel
     jsonIn.at("ip").get_to(value.ip);
   }
 
-    inline void to_json(json &jsonOut, CSProcessedService const &value)
+  inline void to_json(json &jsonOut, CSProcessedService const &value)
   {
     jsonOut["serviceMessage"] = value.serviceMessage;
     jsonOut["ip"] = value.ip;
