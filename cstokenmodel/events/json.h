@@ -68,6 +68,34 @@ namespace CSTokenEvents
       value.tpDisconnectedAt = *tpOptCA;
   };
 
+  inline void to_json(json &jsonOut, ClientLastSeenEvent const &value)
+  {
+    json obj;
+    obj["sourceIp"] = value.sourceIp;
+    obj["seqNo"] = value.seqNo;
+    obj["lastSeenAt"] = formatDate(value.tpLastSeenAt);
+    jsonOut["payload"] = obj;
+    if (value.subject != Subject::ClientCSLastSeen)
+    {
+      throw std::string("ClientLastSeenEvent::to_jsonn - Subject should be ClientCSLastSeen");
+    }
+    jsonOut["subject"] = SubjectNames.at(value.subject);
+  }
+
+  inline void from_json(json const &jsonIn, ClientLastSeenEvent &value)
+  {
+    json obj = jsonIn.at("payload");
+    std::string subject;
+    jsonIn.at("subject").get_to(subject);
+    value.subject = SubjectFromNames.at(subject);
+    obj.at("sourceIp").get_to(value.sourceIp);
+    obj.at("seqNo").get_to(value.seqNo);
+    obj.at("lastSeenAt").get_to(value.lastSeenAt);
+    auto tpOptLS = parseDate(value.lastSeenAt);
+    if (tpOptLS)
+      value.tpLastSeenAt = *tpOptLS;
+  };
+
   inline void to_json(json &jsonOut, CSTokenRequestEvent const &value)
   {
     json obj;

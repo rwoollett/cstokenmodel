@@ -30,6 +30,16 @@ namespace CSTokenEvents
     ClientDisconnectEvent() = default;
   };
 
+  struct ClientLastSeenEvent
+  {
+    Subject subject{Subject::ClientCSLastSeen};
+    std::string sourceIp;
+    uint64_t seqNo{};
+    std::string lastSeenAt;
+    std::chrono::system_clock::time_point tpLastSeenAt{};
+    ClientLastSeenEvent() = default;
+  };
+
   struct CSTokenRequestEvent
   {
     Subject subject{Subject::CSTokenRequest};
